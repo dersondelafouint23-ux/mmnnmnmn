@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="La plateforme de l'amour">
+    <meta name="theme-color" content="#ffffff">
+    <title>ROMANTIK</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="logo.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #ffffff;
+        }
+        
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease-out;
+        }
+        
+        #splash-screen.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .logo-container {
+            width: 150px;
+            height: 150px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        .logo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.1);
+                opacity: 0.8;
+            }
+        }
+        
+        #webview-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: none;
+        }
+        
+        #webview-frame.loaded {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Splash Screen avec logo animé -->
+    <div id="splash-screen">
+        <div class="logo-container">
+            <img src="logo.png" alt="ROMANTIK Logo">
+        </div>
+    </div>
+    
+    <!-- WebView Frame -->
+    <iframe id="webview-frame" src="https://romantik.puter.site" allow="camera; microphone; geolocation; payment"></iframe>
+    
+    <script>
+        // Enregistrer le Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js')
+                .then(registration => console.log('Service Worker enregistré'))
+                .catch(error => console.log('Erreur Service Worker:', error));
+        }
+        
+        // Gérer le chargement
+        const splashScreen = document.getElementById('splash-screen');
+        const webviewFrame = document.getElementById('webview-frame');
+        
+        // Durée minimale du splash screen (2 secondes)
+        const minSplashDuration = 2000;
+        const startTime = Date.now();
+        
+        webviewFrame.onload = function() {
+            const elapsedTime = Date.now() - startTime;
+            const remainingTime = Math.max(0, minSplashDuration - elapsedTime);
+            
+            setTimeout(() => {
+                splashScreen.classList.add('fade-out');
+                webviewFrame.classList.add('loaded');
+                
+                setTimeout(() => {
+                    splashScreen.style.display = 'none';
+                }, 500);
+            }, remainingTime);
+        };
+        
+        // Fallback si l'iframe ne charge pas
+        setTimeout(() => {
+            if (!webviewFrame.classList.contains('loaded')) {
+                splashScreen.classList.add('fade-out');
+                webviewFrame.classList.add('loaded');
+                setTimeout(() => {
+                    splashScreen.style.display = 'none';
+                }, 500);
+            }
+        }, 5000);
+    </script>
+</body>
+</html>
